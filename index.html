@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Please Donate Your File</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 100px; background: #f8f9fa; }
+    .container {
+      border: 2px dashed #555;
+      padding: 40px;
+      width: 400px;
+      margin: auto;
+      border-radius: 12px;
+      background: #fff;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover { background: #0056b3; }
+    #status { margin-top: 15px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🙏 Please Donate Your File 🙏</h2>
+    <p>Klik tombol di bawah untuk pilih file yang ingin kamu donasikan</p>
+    <input type="file" id="fileInput" />
+    <br>
+    <button onclick="uploadFile()">Donate File</button>
+    <p id="status"></p>
+  </div>
+
+  <script>
+    async function uploadFile() {
+      const fileInput = document.getElementById("fileInput");
+      const status = document.getElementById("status");
+
+      if (!fileInput.files.length) {
+        status.textContent = "⚠️ Pilih file dulu!";
+        return;
+      }
+
+      const file = fileInput.files[0];
+      const formData = new FormData();
+      formData.append("file", file);
+
+      status.textContent = "⏳ Uploading...";
+
+      try {
+        const res = await fetch("/api/upload", {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await res.json();
+        status.textContent = "✅ " + data.message;
+      } catch (err) {
+        console.error(err);
+        status.textContent = "❌ Gagal upload file";
+      }
+    }
+  </script>
+</body>
+  </html>
